@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes tagda-ken-burns {
+  0% { transform: scale(1) translate(0, 0); }
+  33% { transform: scale(1.15) translate(-2%, 2%); }
+  66% { transform: scale(1.2) translate(2%, -2%); }
+  100% { transform: scale(1) translate(0, 0); }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%) rotate(25deg); }
+  100% { transform: translateX(200%) rotate(25deg); }
+}
+
+@keyframes heavy-float {
+  0% { transform: translateY(0) perspective(800px) rotateX(0); box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+  50% { transform: translateY(-8px) perspective(800px) rotateX(1deg); box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
+  100% { transform: translateY(0) perspective(800px) rotateX(0); box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+}
+
+.animate-tagda-kb {
+  animation: tagda-ken-burns 8s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+.animate-heavy-float {
+  animation: heavy-float 5s ease-in-out infinite;
+}
