@@ -5,10 +5,10 @@ const orderItemSchema = new mongoose.Schema({
   name: { type: String, required: true },
   quantity: { type: Number, required: true, min: 1 },
   price: { type: Number, required: true },
-  status: { 
-    type: String, 
-    enum: ['pending', 'baking', 'ready', 'served'], 
-    default: 'pending' 
+  status: {
+    type: String,
+    enum: ['pending', 'baking', 'ready', 'served'],
+    default: 'pending'
   },
   notes: { type: String, default: '' },
   kotNumber: { type: Number, default: 1 },
@@ -16,10 +16,10 @@ const orderItemSchema = new mongoose.Schema({
 });
 
 const orderSchema = new mongoose.Schema({
-  tableId: { 
-    type: mongoose.Schema.Types.ObjectId, 
-    ref: 'Table', 
-    required: function() { return !this.isParcel; } 
+  tableId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Table',
+    required: function () { return !this.isParcel; }
   },
   items: [orderItemSchema],
   nextKotNumber: { type: Number, default: 2 },
@@ -32,10 +32,10 @@ const orderSchema = new mongoose.Schema({
   taxRate: { type: Number, default: 0 },
   grandTotal: { type: Number, default: 0 },
   customerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer' },
-  status: { 
-    type: String, 
-    enum: ['active', 'completed', 'cancelled'], 
-    default: 'active' 
+  status: {
+    type: String,
+    enum: ['active', 'completed', 'cancelled'],
+    default: 'active'
   },
   isParcel: { type: Boolean, default: false },
   paymentStatus: {
@@ -55,7 +55,8 @@ const orderSchema = new mongoose.Schema({
     dueAmount: { type: Number, default: 0 },
     customerName: { type: String, default: '' },
     customerPhone: { type: String, default: '' }
-  }
+  },
+  restaurantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Restaurant', required: true }
 }, { timestamps: true });
 
 export default mongoose.model('Order', orderSchema);

@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Menu, Search, Phone, BookOpen, Store, 
   Printer, LayoutGrid, ConciergeBell, FileText, 
-  Timer, Bell, Users, Power, MessageCircle
+  Timer, Bell, Users, Power, MessageCircle, UserCircle
 } from 'lucide-react';
 
 export default function TopNavbar() {
@@ -28,6 +28,7 @@ export default function TopNavbar() {
 
   if (user?.role === 'admin' || user?.role === 'manager') {
     navItems.push({ name: 'Staff', path: '/staff-management', icon: Users });
+    navItems.push({ name: 'Customers', path: '/customers', icon: UserCircle });
     navItems.push({ name: 'WhatsApp', path: '/whatsapp-settings', icon: MessageCircle });
   }
 

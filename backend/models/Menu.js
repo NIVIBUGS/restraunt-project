@@ -11,7 +11,8 @@ const menuSchema = new mongoose.Schema({
   isAvailable: { type: Boolean, default: true },
   prepTimeMinutes: { type: Number },
   trackInventory: { type: Boolean, default: false },
-  currentStock: { type: Number, default: 0 }
+  currentStock: { type: Number, default: 0 },
+  restaurantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Restaurant', required: true }
 }, { timestamps: true });
 
 export default mongoose.model('Menu', menuSchema);

@@ -135,10 +135,10 @@ export default function CustomerMenu() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10 pointer-events-none"></div>
               {item.videoUrl ? (
                 <div className="h-64 w-full relative overflow-hidden bg-slate-800">
-                  <video 
-                    src={item.videoUrl} 
-                    className="w-full h-full object-cover animate-tagda-kb" 
-                    autoPlay loop muted playsInline 
+                  <video
+                    src={item.videoUrl}
+                    className="w-full h-full object-cover animate-tagda-kb"
+                    autoPlay loop muted playsInline
                   />
                 </div>
               ) : (
@@ -146,7 +146,7 @@ export default function CustomerMenu() {
                   <span className="text-4xl">🍽️</span>
                 </div>
               )}
-              
+
               <div className="p-6 relative z-20 -mt-10">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="text-2xl font-black text-white drop-shadow-md">{item.name}</h3>
@@ -155,7 +155,7 @@ export default function CustomerMenu() {
                 <span className="inline-block px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-bold text-slate-300 uppercase tracking-wider mb-4 border border-white/5">
                   {item.category}
                 </span>
-                <button 
+                <button
                   onClick={() => addToCart(item)}
                   className="w-full bg-white text-black py-3 rounded-xl font-bold hover:bg-indigo-50 transition-all active:scale-95 shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_25px_rgba(255,255,255,0.2)]"
                 >
@@ -170,7 +170,7 @@ export default function CustomerMenu() {
           <div className="fixed bottom-0 left-0 w-full z-50 animate-[slideUp_0.3s_ease-out]">
             <div className="max-w-4xl mx-auto bg-slate-900/95 backdrop-blur-xl border-t border-slate-700 shadow-[0_-10px_40px_rgba(0,0,0,0.5)] rounded-t-3xl overflow-hidden flex flex-col max-h-[80vh]">
               <div className="w-full h-1 bg-gradient-to-r from-indigo-500 to-purple-500"></div>
-              
+
               <div className="p-4 bg-slate-800/50 border-b border-slate-700 flex justify-between items-center">
                 <h3 className="font-bold text-white text-lg">Your Cart</h3>
                 <span className="text-slate-400 text-sm">{cart.length} Items</span>
@@ -189,9 +189,9 @@ export default function CustomerMenu() {
                         <span className="px-2 text-sm font-bold text-white w-6 text-center">{item.quantity}</span>
                         <button onClick={() => updateQuantity(item._id, 1)} className="px-3 py-1 text-slate-300 hover:text-white font-bold">+</button>
                       </div>
-                      <input 
-                        type="text" 
-                        placeholder="Add cooking instructions (optional)..." 
+                      <input
+                        type="text"
+                        placeholder="Add cooking instructions (optional)..."
                         value={item.notes || ''}
                         onChange={(e) => updateNotes(item._id, e.target.value)}
                         className="flex-1 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white placeholder-slate-500 outline-none focus:border-indigo-500 transition-colors"
@@ -206,7 +206,7 @@ export default function CustomerMenu() {
                   <p className="text-slate-400 font-bold uppercase tracking-wider text-xs mb-1">Total Amount</p>
                   <p className="font-black text-3xl text-white">₹{cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)}</p>
                 </div>
-                <button 
+                <button
                   onClick={placeOrder}
                   className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-4 rounded-2xl font-black tracking-wide hover:from-indigo-500 hover:to-purple-500 transition-all shadow-[0_0_20px_rgba(99,102,241,0.4)] hover:shadow-[0_0_30px_rgba(99,102,241,0.6)] active:scale-95"
                 >

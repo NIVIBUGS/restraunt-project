@@ -192,3 +192,22 @@ export const sendWhatsAppBill = async (phoneNumber, orderData) => {
     throw error;
   }
 };
+
+export const sendBulkWhatsAppMessage = async (phoneNumber, message) => {
+  if (connectionStatus !== 'CONNECTED' || !client) {
+    throw new Error('WhatsApp client is not connected.');
+  }
+
+  try {
+    let formattedPhone = phoneNumber.replace(/\D/g, '');
+    if (formattedPhone.length === 10) formattedPhone = '91' + formattedPhone;
+    const chatId = `${formattedPhone}@c.us`;
+
+    await client.sendMessage(chatId, message);
+    return true;
+  } catch (error) {
+    console.error(`Error sending message to ${phoneNumber}:`, error);
+    throw error;
+  }
+};
+
