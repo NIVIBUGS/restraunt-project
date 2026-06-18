@@ -9,6 +9,11 @@ export default function Customers() {
   const [showPayModal, setShowPayModal] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [payAmount, setPayAmount] = useState('');
+  const [showBulkModal, setShowBulkModal] = useState(false);
+  const [bulkMessage, setBulkMessage] = useState('Hello {name},\nYour current due is ₹{due}.\nRegards,\nHotel Quan');
+  const [bulkFile, setBulkFile] = useState(null);
+  const [bulkStatus, setBulkStatus] = useState('');
+  const [bulkErrors, setBulkErrors] = useState([]);
 
   const fetchCustomers = async (page = pagination.page) => {
     try {
@@ -38,6 +43,48 @@ export default function Customers() {
     }
   };
 
+  const handleDownloadExcel = async () => {
+    try {
+      const res = await axiosInstance.get('/customers/export', { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'customers.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+    } catch (error) {
+      console.error('Error downloading excel:', error);
+      alert('Error downloading Excel file');
+    }
+  };
+
+  const handleBulkSubmit = async (e) => {
+    e.preventDefault();
+    if (!bulkFile) return alert('Please select an Excel file');
+
+    setBulkStatus('Sending...');
+    const formData = new FormData();
+    formData.append('file', bulkFile);
+    formData.append('messageTemplate', bulkMessage);
+
+    try {
+      const res = await axiosInstance.post('/customers/bulk-message', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      setBulkStatus(`Completed! Sent: ${res.data.results.successful}, Failed: ${res.data.results.failed}`);
+      if (res.data.results.errors && res.data.results.errors.length > 0) {
+        setBulkErrors(res.data.results.errors);
+      } else {
+        setBulkErrors([]);
+      }
+    } catch (error) {
+      console.error(error);
+      setBulkStatus('Error sending bulk messages');
+      setBulkErrors([]);
+    }
+  };
+
   return (
     <Layout>
       <div className="flex justify-between items-end mb-8 border-b border-gray-200 pb-6">
@@ -45,7 +92,7 @@ export default function Customers() {
           <h1 className="text-3xl font-black tracking-tight text-slate-900">Customer Directory</h1>
           <p className="text-gray-500 mt-2 font-medium">Manage customer accounts and dues</p>
         </div>
-        <div className="w-72">
+        <div className="w-72 flex gap-4">
           <input 
             type="text" 
             placeholder="Search by name or phone..." 
@@ -54,6 +101,21 @@ export default function Customers() {
             className="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none bg-white shadow-sm"
           />
         </div>
+      </div>
+      
+      <div className="flex gap-4 mb-6">
+        <button 
+          onClick={handleDownloadExcel}
+          className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-sm"
+        >
+          Download Excel
+        </button>
+        <button 
+          onClick={() => { setShowBulkModal(true); setBulkStatus(''); setBulkErrors([]); setBulkFile(null); }}
+          className="bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-sm"
+        >
+          Send Bulk WhatsApp
+        </button>
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
@@ -152,6 +214,63 @@ export default function Customers() {
               <div className="flex gap-3 mt-8">
                 <button type="button" onClick={() => setShowPayModal(false)} className="flex-1 bg-slate-100 text-slate-700 p-3 rounded-xl font-bold hover:bg-slate-200 transition-colors">Cancel</button>
                 <button type="submit" className="flex-1 bg-slate-900 text-white p-3 rounded-xl font-bold hover:bg-slate-800 transition-colors shadow-md">Confirm Payment</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showBulkModal && (
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white p-8 rounded-2xl w-full max-w-lg shadow-2xl border border-slate-100">
+            <h2 className="text-2xl font-black text-slate-900 mb-2 tracking-tight">Bulk WhatsApp Messages</h2>
+            <p className="text-sm font-medium text-slate-500 mb-6">Upload an Excel sheet to send automated messages</p>
+            
+            <form onSubmit={handleBulkSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1">Message Template</label>
+                <p className="text-xs text-slate-500 mb-2">Use {'{name}'} and {'{due}'} to personalize.</p>
+                <textarea 
+                  value={bulkMessage} 
+                  onChange={e => setBulkMessage(e.target.value)} 
+                  className="w-full p-4 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none bg-slate-50 min-h-[120px]" 
+                  required 
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1">Excel File (.xlsx)</label>
+                <input 
+                  type="file" 
+                  accept=".xlsx"
+                  onChange={e => setBulkFile(e.target.files[0])} 
+                  className="w-full p-3 border border-slate-200 rounded-xl bg-slate-50" 
+                  required 
+                />
+              </div>
+
+              {bulkStatus && (
+                <div className={`p-4 rounded-xl font-bold text-center ${bulkErrors.length > 0 ? 'bg-orange-50 text-orange-800' : 'bg-emerald-50 text-emerald-800'}`}>
+                  {bulkStatus}
+                  {bulkErrors.length > 0 && (
+                    <div className="mt-3 text-left text-xs font-normal">
+                      <p className="font-bold mb-1">Failed Numbers:</p>
+                      <ul className="list-disc pl-4 space-y-1">
+                        {bulkErrors.map((err, idx) => (
+                          <li key={idx}>
+                            <span className="font-bold">{err.phone}</span>: {err.error}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex gap-3 mt-8">
+                <button type="button" onClick={() => setShowBulkModal(false)} className="flex-1 bg-slate-100 text-slate-700 p-3 rounded-xl font-bold hover:bg-slate-200 transition-colors">Close</button>
+                <button type="submit" className="flex-1 bg-emerald-600 text-white p-3 rounded-xl font-bold hover:bg-emerald-700 transition-colors shadow-md" disabled={bulkStatus === 'Sending...'}>
+                  {bulkStatus === 'Sending...' ? 'Processing...' : 'Send Messages'}
+                </button>
               </div>
             </form>
           </div>

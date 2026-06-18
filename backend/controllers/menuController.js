@@ -6,9 +6,18 @@ export const getMenus = async (req, res) => {
     const limit = parseInt(req.query.limit) || 100;
     const skip = (page - 1) * limit;
 
-    const menus = await Menu.find().skip(skip).limit(limit);
-    const total = await Menu.countDocuments();
-    
+    let filter = {};
+    if (req.query.restaurantId) {
+      filter.restaurantId = req.query.restaurantId;
+    } else if (req.restaurantFilter) {
+      filter = req.restaurantFilter;
+    } else {
+      return res.status(400).json({ message: 'Restaurant ID is required' });
+    }
+
+    const menus = await Menu.find(filter).skip(skip).limit(limit);
+    const total = await Menu.countDocuments(filter);
+
     res.json({
       menus,
       currentPage: page,
@@ -22,7 +31,10 @@ export const getMenus = async (req, res) => {
 
 export const createMenu = async (req, res) => {
   try {
-    const menu = new Menu(req.body);
+    const menu = new Menu({ 
+      ...req.body, 
+      restaurantId: req.user.restaurantId 
+    });
     await menu.save();
     res.status(201).json(menu);
   } catch (error) {
@@ -32,8 +44,12 @@ export const createMenu = async (req, res) => {
 
 export const updateMenu = async (req, res) => {
   try {
-    const menu = await Menu.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    if (!menu) return res.status(404).json({ message: 'Menu item not found' });
+    const menu = await Menu.findOneAndUpdate(
+      { _id: req.params.id, ...req.restaurantFilter }, 
+      req.body, 
+      { new: true }
+    );
+    if (!menu) return res.status(404).json({ message: 'Menu item not found or unauthorized' });
     res.json(menu);
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
@@ -42,8 +58,8 @@ export const updateMenu = async (req, res) => {
 
 export const deleteMenu = async (req, res) => {
   try {
-    const menu = await Menu.findByIdAndDelete(req.params.id);
-    if (!menu) return res.status(404).json({ message: 'Menu item not found' });
+    const menu = await Menu.findOneAndDelete({ _id: req.params.id, ...req.restaurantFilter });
+    if (!menu) return res.status(404).json({ message: 'Menu item not found or unauthorized' });
     res.json({ message: 'Menu item deleted' });
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });

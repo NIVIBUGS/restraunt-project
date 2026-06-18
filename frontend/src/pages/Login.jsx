@@ -13,7 +13,12 @@ export default function Login() {
       const res = await axiosInstance.post('/auth/login', { email, password });
       localStorage.setItem('token', res.data.token);
       localStorage.setItem('user', JSON.stringify(res.data.user));
-      navigate('/dashboard');
+      
+      if (res.data.user.role === 'superadmin') {
+        navigate('/superadmin');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (error) {
       alert(error.response?.data?.message || 'Login failed');
     }
@@ -27,28 +32,28 @@ export default function Login() {
           <h2 className="text-3xl font-black text-slate-900 tracking-tight">Hotel Quan</h2>
           <p className="text-slate-500 mt-2 font-medium">Sign in to manage your restaurant</p>
         </div>
-        
+
         <form onSubmit={handleLogin} className="space-y-5">
           <div>
             <label className="block text-sm font-bold text-slate-700 mb-1">Email Address</label>
-            <input 
-              type="email" 
-              value={email} 
-              onChange={(e) => setEmail(e.target.value)} 
-              className="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-all outline-none bg-slate-50 focus:bg-white" 
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-all outline-none bg-slate-50 focus:bg-white"
               placeholder="admin@hotel.com"
-              required 
+              required
             />
           </div>
           <div>
             <label className="block text-sm font-bold text-slate-700 mb-1">Password</label>
-            <input 
-              type="password" 
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)} 
-              className="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-all outline-none bg-slate-50 focus:bg-white" 
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-all outline-none bg-slate-50 focus:bg-white"
               placeholder="••••••••"
-              required 
+              required
             />
           </div>
           <button type="submit" className="w-full bg-slate-900 text-white p-3 rounded-xl font-bold hover:bg-slate-800 transition-all shadow-md mt-4">
